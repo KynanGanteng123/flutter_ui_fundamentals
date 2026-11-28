@@ -24,3 +24,8 @@ Identitas Mahasiswa:
 **Pertanyaan Tahap 2:** *Apa yang dimaksud prop drilling pada contoh Anda?*
 **Jawaban:** Prop drilling adalah kondisi ketika data state (`favorites`) dan fungsi callback (`onToggleFavorite`) harus dilewatkan melalui constructor widget-widget perantara (`_HomeSectionWithPropDrilling`, `_CoursesSectionWithPropDrilling`) hanya agar bisa sampai ke widget anak yang benar-benar membutuhkannya (`_LocalExpandableCourseTile` atau `_SummaryRow`).
 
+## Tahap 3: Lifting State Up dan Single Source of Truth
+
+- **Temuan:** Dengan memindahkan kepemilikan `_favorites` ke parent terdekat dan mengirim `isFavorite` serta `onFavoriteChanged` ke `_SummaryRow` dan `_CourseCardLifted`, jumlah favorit pada kartu ringkasan dan status ikon hati pada daftar course selalu sinkron karena berasal dari satu sumber kebenaran (*single source of truth*).
+
+

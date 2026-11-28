@@ -94,16 +94,19 @@ class _CourseExplorerBaselinePageState
   Widget build(BuildContext context) {
     final isWide = MediaQuery.of(context).size.width >= 600;
 
+    // Tahap 3: Lifting state up & Single Source of Truth.
+    // Semua widget membaca data yang sama dari _favorites milik parent
+    // dan mengubahnya lewat callback _toggleFavorite tanpa salinan lokal.
     final body = _selectedIndex == 0
-        ? _HomeSectionWithPropDrilling(
+        ? _HomeSection(
             courses: _courses,
             favorites: _favorites,
-            onToggleFavorite: _toggleFavorite,
+            onFavoriteChanged: _toggleFavorite,
           )
-        : _CoursesSectionWithPropDrilling(
+        : _CoursesSection(
             courses: _courses,
             favorites: _favorites,
-            onToggleFavorite: _toggleFavorite,
+            onFavoriteChanged: _toggleFavorite,
           );
 
     return Scaffold(
@@ -163,15 +166,15 @@ class _CourseExplorerBaselinePageState
   }
 }
 
-class _HomeSectionWithPropDrilling extends StatelessWidget {
+class _HomeSection extends StatelessWidget {
   final List<Map<String, dynamic>> courses;
   final Set<String> favorites;
-  final ValueChanged<String> onToggleFavorite;
+  final ValueChanged<String> onFavoriteChanged;
 
-  const _HomeSectionWithPropDrilling({
+  const _HomeSection({
     required this.courses,
     required this.favorites,
-    required this.onToggleFavorite,
+    required this.onFavoriteChanged,
   });
 
   @override
@@ -181,18 +184,19 @@ class _HomeSectionWithPropDrilling extends StatelessWidget {
       children: [
         const _IdentityBanner(),
         const SizedBox(height: 16),
-        // Child 1 menerima data favorites melalui constructor
+        // Widget 1: menampilkan jumlah favorites dari single source of truth
         _SummaryRow(
           courseCount: courses.length,
           favoriteCount: favorites.length,
         ),
         const SizedBox(height: 12),
-        // Child 2 menerima favorites dan callback lagi (prop drilling)
+        // Widget 2: daftar course card yang konsisten dengan summary
         ...courses.take(3).map(
-              (course) => _LocalExpandableCourseTile(
+              (course) => _CourseCardLifted(
                 course: course,
                 isFavorite: favorites.contains(course['code']),
-                onFavoriteTap: () => onToggleFavorite(course['code'] as String),
+                onFavoriteChanged: () =>
+                    onFavoriteChanged(course['code'] as String),
               ),
             ),
       ],
@@ -200,15 +204,15 @@ class _HomeSectionWithPropDrilling extends StatelessWidget {
   }
 }
 
-class _CoursesSectionWithPropDrilling extends StatelessWidget {
+class _CoursesSection extends StatelessWidget {
   final List<Map<String, dynamic>> courses;
   final Set<String> favorites;
-  final ValueChanged<String> onToggleFavorite;
+  final ValueChanged<String> onFavoriteChanged;
 
-  const _CoursesSectionWithPropDrilling({
+  const _CoursesSection({
     required this.courses,
     required this.favorites,
-    required this.onToggleFavorite,
+    required this.onFavoriteChanged,
   });
 
   @override
@@ -218,11 +222,17 @@ class _CoursesSectionWithPropDrilling extends StatelessWidget {
       children: [
         const _IdentityBanner(),
         const SizedBox(height: 12),
+        _SummaryRow(
+          courseCount: courses.length,
+          favoriteCount: favorites.length,
+        ),
+        const SizedBox(height: 12),
         ...courses.map(
-          (course) => _LocalExpandableCourseTile(
+          (course) => _CourseCardLifted(
             course: course,
             isFavorite: favorites.contains(course['code']),
-            onFavoriteTap: () => onToggleFavorite(course['code'] as String),
+            onFavoriteChanged: () =>
+                onFavoriteChanged(course['code'] as String),
           ),
         ),
       ],
@@ -312,24 +322,22 @@ class _IdentityBanner extends StatelessWidget {
   }
 }
 
-class _LocalExpandableCourseTile extends StatefulWidget {
+class _CourseCardLifted extends StatefulWidget {
   final Map<String, dynamic> course;
   final bool isFavorite;
-  final VoidCallback onFavoriteTap;
+  final VoidCallback onFavoriteChanged;
 
-  const _LocalExpandableCourseTile({
+  const _CourseCardLifted({
     required this.course,
     required this.isFavorite,
-    required this.onFavoriteTap,
+    required this.onFavoriteChanged,
   });
 
   @override
-  State<_LocalExpandableCourseTile> createState() =>
-      _LocalExpandableCourseTileState();
+  State<_CourseCardLifted> createState() => _CourseCardLiftedState();
 }
 
-class _LocalExpandableCourseTileState
-    extends State<_LocalExpandableCourseTile> {
+class _CourseCardLiftedState extends State<_CourseCardLifted> {
   bool _isExpanded = false;
 
   @override
@@ -353,7 +361,7 @@ class _LocalExpandableCourseTileState
                     widget.isFavorite ? Icons.favorite : Icons.favorite_border,
                     color: widget.isFavorite ? Colors.red : null,
                   ),
-                  onPressed: widget.onFavoriteTap,
+                  onPressed: widget.onFavoriteChanged,
                 ),
                 IconButton(
                   icon: Icon(
