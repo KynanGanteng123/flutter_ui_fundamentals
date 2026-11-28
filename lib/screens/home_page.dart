@@ -5,6 +5,7 @@ import '../models/course.dart';
 import '../providers/course_provider.dart';
 import '../widgets/course_card.dart';
 import '../widgets/identity_banner.dart';
+import 'favorites_page.dart';
 
 /// Halaman utama Course Explorer dengan responsive navigation (NavigationRail / NavigationBar)
 /// serta penanganan async state (loading, error, success).
@@ -71,12 +72,14 @@ class _HomePageState extends State<HomePage> {
         ),
       );
     } else {
-      content = _selectedIndex == 0
-          ? _HomeTab(
-              courses: provider.courses,
-              studyTargetNotifier: _studyTargetNotifier,
-            )
-          : _CoursesTab(courses: provider.courses);
+      content = switch (_selectedIndex) {
+        0 => _HomeTab(
+            courses: provider.courses,
+            studyTargetNotifier: _studyTargetNotifier,
+          ),
+        1 => _CoursesTab(courses: provider.courses),
+        _ => const FavoritesPage(),
+      };
     }
 
     return Scaffold(
@@ -112,6 +115,11 @@ class _HomePageState extends State<HomePage> {
                       selectedIcon: Icon(Icons.menu_book),
                       label: Text('Courses'),
                     ),
+                    NavigationRailDestination(
+                      icon: Icon(Icons.favorite_outline),
+                      selectedIcon: Icon(Icons.favorite),
+                      label: Text('Favorites'),
+                    ),
                   ],
                 ),
                 const VerticalDivider(width: 1),
@@ -136,6 +144,11 @@ class _HomePageState extends State<HomePage> {
                   icon: Icon(Icons.menu_book_outlined),
                   selectedIcon: Icon(Icons.menu_book),
                   label: 'Courses',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.favorite_outline),
+                  selectedIcon: Icon(Icons.favorite),
+                  label: 'Favorites',
                 ),
               ],
             ),

@@ -74,6 +74,11 @@ Identitas Mahasiswa:
 
 - **Implementasi:** Memisahkan kode berdasarkan *separation of concerns* ke dalam `lib/constants/`, `lib/models/`, `lib/services/`, `lib/repositories/`, `lib/providers/`, `lib/screens/`, dan `lib/widgets/`.
 
+## Tahap 13: Shared Favorites di Beberapa Screen
+
+- **Implementasi:** Menambahkan `lib/screens/favorites_page.dart` dan tombol/status favorit pada `CourseDetailPage` serta `CourseCard`. Saat favorit diubah di salah satu screen, `HomePage`, `CourseDetailPage`, dan `FavoritesPage` langsung sinkron karena membaca satu `CourseProvider` yang sama.
+
+
 
 
 
