@@ -51,6 +51,11 @@ Identitas Mahasiswa:
 **Pertanyaan Tahap 7:** *Mengapa `onPressed` lebih cocok memakai `read()` daripada `watch()`?*
 **Jawaban:** Karena `onPressed` adalah event callback untuk menjalankan aksi, bukan membangun tampilan UI. Memakai `watch()` di dalam callback/event handler tidak diperlukan untuk rebuild widget dan dapat menyebabkan error runtime di Provider (`Tried to listen to a value exposed with provider, from outside of the widget tree`).
 
+## Tahap 8: Membuat Model `Course`
+
+- **Implementasi:** Membuat `lib/models/course.dart` dengan field `code`, `title`, `credits`, `status`, dan `description`, serta `factory Course.fromJson(Map<String, dynamic> json)` untuk menggantikan akses key `Map` langsung di UI.
+
+
 
 
 

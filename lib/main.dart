@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import 'models/course.dart';
 import 'providers/course_provider.dart';
 
 // Identitas Wajib
@@ -48,7 +49,8 @@ class _CourseExplorerBaselinePageState
   // Tahap 4: ValueNotifier untuk satu nilai sederhana tanpa setState parent.
   final ValueNotifier<int> _studyTargetNotifier = ValueNotifier<int>(2);
 
-  final List<Map<String, dynamic>> _courses = [
+  // Tahap 8: Mengubah data JSON menjadi list object model Course.
+  final List<Course> _courses = const [
     {
       'code': 'IF101',
       'title': 'Git & GitHub',
@@ -85,7 +87,7 @@ class _CourseExplorerBaselinePageState
       'status': 'active',
       'description': 'Pemisahan model, service, repository, provider, dan screen.',
     },
-  ];
+  ].map(Course.fromJson).toList();
 
   @override
   void dispose() {
@@ -162,7 +164,7 @@ class _CourseExplorerBaselinePageState
 }
 
 class _HomeSection extends StatelessWidget {
-  final List<Map<String, dynamic>> courses;
+  final List<Course> courses;
   final ValueNotifier<int> studyTargetNotifier;
 
   const _HomeSection({
@@ -214,7 +216,7 @@ class _HomeSection extends StatelessWidget {
 }
 
 class _CoursesSection extends StatelessWidget {
-  final List<Map<String, dynamic>> courses;
+  final List<Course> courses;
 
   const _CoursesSection({required this.courses});
 
@@ -316,7 +318,7 @@ class _IdentityBanner extends StatelessWidget {
 }
 
 class _CourseCardProvider extends StatefulWidget {
-  final Map<String, dynamic> course;
+  final Course course;
 
   const _CourseCardProvider({required this.course});
 
@@ -330,7 +332,6 @@ class _CourseCardProviderState extends State<_CourseCardProvider> {
   @override
   Widget build(BuildContext context) {
     final course = widget.course;
-    final code = course['code'] as String;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
@@ -338,17 +339,17 @@ class _CourseCardProviderState extends State<_CourseCardProvider> {
         children: [
           ListTile(
             title: Text(
-              course['title'] as String,
+              course.title,
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-            subtitle: Text('$code • ${course['status']}'),
+            subtitle: Text('${course.code} • ${course.status}'),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Tahap 7: Consumer membatasi area rebuild hanya ke IconButton ini.
                 Consumer<CourseProvider>(
                   builder: (context, provider, _) {
-                    final isFav = provider.isFavorite(code);
+                    final isFav = provider.isFavorite(course.code);
                     return IconButton(
                       icon: Icon(
                         isFav ? Icons.favorite : Icons.favorite_border,
@@ -356,7 +357,7 @@ class _CourseCardProviderState extends State<_CourseCardProvider> {
                       ),
                       // Tahap 7: read() digunakan untuk memanggil aksi tanpa listen.
                       onPressed: () {
-                        context.read<CourseProvider>().toggleFavorite(code);
+                        context.read<CourseProvider>().toggleFavorite(course.code);
                       },
                     );
                   },
@@ -384,7 +385,7 @@ class _CourseCardProviderState extends State<_CourseCardProvider> {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  course['description'] as String,
+                  course.description,
                   style: TextStyle(color: Colors.grey.shade700),
                 ),
               ),
@@ -396,14 +397,14 @@ class _CourseCardProviderState extends State<_CourseCardProvider> {
 }
 
 class CourseDetailBaselinePage extends StatelessWidget {
-  final Map<String, dynamic> course;
+  final Course course;
 
   const CourseDetailBaselinePage({super.key, required this.course});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(course['title'] as String)),
+      appBar: AppBar(title: Text(course.title)),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -415,13 +416,13 @@ class CourseDetailBaselinePage extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              '${course['code']} - ${course['title']}',
+              '${course.code} - ${course.title}',
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
-            Text('SKS: ${course['credits']} | Status: ${course['status']}'),
+            Text('SKS: ${course.credits} | Status: ${course.status}'),
             const SizedBox(height: 12),
-            Text(course['description'] as String),
+            Text(course.description),
           ],
         ),
       ),
