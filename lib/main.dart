@@ -45,17 +45,8 @@ class _CourseExplorerBaselinePageState
     extends State<CourseExplorerBaselinePage> {
   int _selectedIndex = 0;
 
-  // Tahap 3: State favorites dimiliki parent (single source of truth).
-  final Set<String> _favorites = {'IF101', 'IF102'};
-
   // Tahap 4: ValueNotifier untuk satu nilai sederhana tanpa setState parent.
   final ValueNotifier<int> _studyTargetNotifier = ValueNotifier<int>(2);
-
-  @override
-  void dispose() {
-    _studyTargetNotifier.dispose();
-    super.dispose();
-  }
 
   final List<Map<String, dynamic>> _courses = [
     {
@@ -96,35 +87,22 @@ class _CourseExplorerBaselinePageState
     },
   ];
 
-  void _toggleFavorite(String code) {
-    setState(() {
-      if (_favorites.contains(code)) {
-        _favorites.remove(code);
-      } else {
-        _favorites.add(code);
-      }
-    });
+  @override
+  void dispose() {
+    _studyTargetNotifier.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.of(context).size.width >= 600;
 
-    // Tahap 3: Lifting state up & Single Source of Truth.
-    // Semua widget membaca data yang sama dari _favorites milik parent
-    // dan mengubahnya lewat callback _toggleFavorite tanpa salinan lokal.
     final body = _selectedIndex == 0
         ? _HomeSection(
             courses: _courses,
-            favorites: _favorites,
             studyTargetNotifier: _studyTargetNotifier,
-            onFavoriteChanged: _toggleFavorite,
           )
-        : _CoursesSection(
-            courses: _courses,
-            favorites: _favorites,
-            onFavoriteChanged: _toggleFavorite,
-          );
+        : _CoursesSection(courses: _courses);
 
     return Scaffold(
       appBar: AppBar(
@@ -185,15 +163,11 @@ class _CourseExplorerBaselinePageState
 
 class _HomeSection extends StatelessWidget {
   final List<Map<String, dynamic>> courses;
-  final Set<String> favorites;
   final ValueNotifier<int> studyTargetNotifier;
-  final ValueChanged<String> onFavoriteChanged;
 
   const _HomeSection({
     required this.courses,
-    required this.favorites,
     required this.studyTargetNotifier,
-    required this.onFavoriteChanged,
   });
 
   @override
@@ -203,14 +177,8 @@ class _HomeSection extends StatelessWidget {
       children: [
         const _IdentityBanner(),
         const SizedBox(height: 16),
-        // Widget 1: menampilkan jumlah favorites dari single source of truth
-        _SummaryRow(
-          courseCount: courses.length,
-          favoriteCount: favorites.length,
-        ),
+        _SummaryRow(courseCount: courses.length),
         const SizedBox(height: 12),
-        // Tahap 4: ValueListenableBuilder hanya me-rebuild bagian kecil ini
-        // tanpa memanggil setState() pada seluruh halaman parent.
         Card(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -239,15 +207,7 @@ class _HomeSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        // Widget 2: daftar course card yang konsisten dengan summary
-        ...courses.take(3).map(
-              (course) => _CourseCardLifted(
-                course: course,
-                isFavorite: favorites.contains(course['code']),
-                onFavoriteChanged: () =>
-                    onFavoriteChanged(course['code'] as String),
-              ),
-            ),
+        ...courses.take(3).map((course) => _CourseCardProvider(course: course)),
       ],
     );
   }
@@ -255,14 +215,8 @@ class _HomeSection extends StatelessWidget {
 
 class _CoursesSection extends StatelessWidget {
   final List<Map<String, dynamic>> courses;
-  final Set<String> favorites;
-  final ValueChanged<String> onFavoriteChanged;
 
-  const _CoursesSection({
-    required this.courses,
-    required this.favorites,
-    required this.onFavoriteChanged,
-  });
+  const _CoursesSection({required this.courses});
 
   @override
   Widget build(BuildContext context) {
@@ -271,19 +225,9 @@ class _CoursesSection extends StatelessWidget {
       children: [
         const _IdentityBanner(),
         const SizedBox(height: 12),
-        _SummaryRow(
-          courseCount: courses.length,
-          favoriteCount: favorites.length,
-        ),
+        _SummaryRow(courseCount: courses.length),
         const SizedBox(height: 12),
-        ...courses.map(
-          (course) => _CourseCardLifted(
-            course: course,
-            isFavorite: favorites.contains(course['code']),
-            onFavoriteChanged: () =>
-                onFavoriteChanged(course['code'] as String),
-          ),
-        ),
+        ...courses.map((course) => _CourseCardProvider(course: course)),
       ],
     );
   }
@@ -291,15 +235,15 @@ class _CoursesSection extends StatelessWidget {
 
 class _SummaryRow extends StatelessWidget {
   final int courseCount;
-  final int favoriteCount;
 
-  const _SummaryRow({
-    required this.courseCount,
-    required this.favoriteCount,
-  });
+  const _SummaryRow({required this.courseCount});
 
   @override
   Widget build(BuildContext context) {
+    // Tahap 7: watch() mendengarkan perubahan CourseProvider dan me-rebuild
+    // hanya widget ringkasan ini ketika favorites berubah.
+    final provider = context.watch<CourseProvider>();
+
     return Row(
       children: [
         Expanded(
@@ -332,7 +276,7 @@ class _SummaryRow extends StatelessWidget {
                 children: [
                   const Text('Favorites'),
                   Text(
-                    '$favoriteCount',
+                    '${provider.favoriteCount}',
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -371,27 +315,23 @@ class _IdentityBanner extends StatelessWidget {
   }
 }
 
-class _CourseCardLifted extends StatefulWidget {
+class _CourseCardProvider extends StatefulWidget {
   final Map<String, dynamic> course;
-  final bool isFavorite;
-  final VoidCallback onFavoriteChanged;
 
-  const _CourseCardLifted({
-    required this.course,
-    required this.isFavorite,
-    required this.onFavoriteChanged,
-  });
+  const _CourseCardProvider({required this.course});
 
   @override
-  State<_CourseCardLifted> createState() => _CourseCardLiftedState();
+  State<_CourseCardProvider> createState() => _CourseCardProviderState();
 }
 
-class _CourseCardLiftedState extends State<_CourseCardLifted> {
+class _CourseCardProviderState extends State<_CourseCardProvider> {
   bool _isExpanded = false;
 
   @override
   Widget build(BuildContext context) {
     final course = widget.course;
+    final code = course['code'] as String;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: Column(
@@ -401,16 +341,25 @@ class _CourseCardLiftedState extends State<_CourseCardLifted> {
               course['title'] as String,
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-            subtitle: Text('${course['code']} • ${course['status']}'),
+            subtitle: Text('$code • ${course['status']}'),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                IconButton(
-                  icon: Icon(
-                    widget.isFavorite ? Icons.favorite : Icons.favorite_border,
-                    color: widget.isFavorite ? Colors.red : null,
-                  ),
-                  onPressed: widget.onFavoriteChanged,
+                // Tahap 7: Consumer membatasi area rebuild hanya ke IconButton ini.
+                Consumer<CourseProvider>(
+                  builder: (context, provider, _) {
+                    final isFav = provider.isFavorite(code);
+                    return IconButton(
+                      icon: Icon(
+                        isFav ? Icons.favorite : Icons.favorite_border,
+                        color: isFav ? Colors.red : null,
+                      ),
+                      // Tahap 7: read() digunakan untuk memanggil aksi tanpa listen.
+                      onPressed: () {
+                        context.read<CourseProvider>().toggleFavorite(code);
+                      },
+                    );
+                  },
                 ),
                 IconButton(
                   icon: Icon(

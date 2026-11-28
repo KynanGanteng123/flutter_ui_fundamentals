@@ -42,6 +42,16 @@ Identitas Mahasiswa:
 
 - **Implementasi:** Menambahkan dependency `provider` pada `pubspec.yaml`, menjalankan `flutter pub get`, dan membungkus root widget `MyApp` dengan `ChangeNotifierProvider(create: (_) => CourseProvider(), child: const MyApp())`.
 
+## Tahap 7: `context.watch()`, `context.read()`, dan `Consumer`
+
+- **Implementasi:**
+  - `_SummaryRow` memakai `context.watch<CourseProvider>()` untuk menampilkan jumlah favorit dan otomatis rebuild saat state berubah.
+  - Tombol ikon favorit memakai `Consumer<CourseProvider>` agar area rebuild terbatas hanya pada `IconButton`, dan callback `onPressed` memakai `context.read<CourseProvider>().toggleFavorite(code)`.
+
+**Pertanyaan Tahap 7:** *Mengapa `onPressed` lebih cocok memakai `read()` daripada `watch()`?*
+**Jawaban:** Karena `onPressed` adalah event callback untuk menjalankan aksi, bukan membangun tampilan UI. Memakai `watch()` di dalam callback/event handler tidak diperlukan untuk rebuild widget dan dapat menyebabkan error runtime di Provider (`Tried to listen to a value exposed with provider, from outside of the widget tree`).
+
+
 
 
 
