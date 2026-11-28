@@ -1,12 +1,14 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/course.dart';
-import '../services/course_service.dart';
+import '../repositories/course_repository.dart';
 
 /// State holder menggunakan ChangeNotifier.
-/// Tahap 9: Menguji CourseService sementara sebelum dipisah lewat Repository.
+/// Tahap 10: Menggunakan CourseRepository sebagai dependency, bukan CourseService/rootBundle langsung.
 class CourseProvider extends ChangeNotifier {
-  final CourseService _service = CourseService();
+  final CourseRepository repository;
+
+  CourseProvider(this.repository);
 
   List<Course> courses = [];
   final Set<String> favorites = {'IF101', 'IF102'};
@@ -15,9 +17,8 @@ class CourseProvider extends ChangeNotifier {
 
   int get favoriteCount => favorites.length;
 
-  Future<void> fetchCoursesFromService() async {
-    courses = await _service.loadCourses();
-    debugPrint('CourseService loaded ${courses.length} courses');
+  Future<void> loadCourses({bool simulateError = false}) async {
+    courses = await repository.getCourses(simulateError: simulateError);
     notifyListeners();
   }
 

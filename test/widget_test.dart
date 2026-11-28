@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import 'package:flutter_ui_fundamentals/main.dart';
 import 'package:flutter_ui_fundamentals/providers/course_provider.dart';
+import 'package:flutter_ui_fundamentals/repositories/course_repository.dart';
+import 'package:flutter_ui_fundamentals/services/course_service.dart';
 
 void main() {
   testWidgets('Course Explorer renders identity and toggles favorite', (
@@ -10,7 +12,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ChangeNotifierProvider(
-        create: (_) => CourseProvider(),
+        create: (_) => CourseProvider(CourseRepository(CourseService())),
         child: const MyApp(),
       ),
     );

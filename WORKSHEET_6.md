@@ -59,6 +59,14 @@ Identitas Mahasiswa:
 
 - **Implementasi:** Membuat `assets/data/student_data.json`, mendaftarkannya pada `pubspec.yaml`, dan membuat `lib/services/course_service.dart` dengan method `loadCourses()` yang membaca JSON via `rootBundle.loadString()` dan mengembalikan `Future<List<Course>>`.
 
+## Tahap 10: Repository Pattern
+
+- **Implementasi:** Membuat `lib/repositories/course_repository.dart` yang menerima `CourseService` lewat constructor dan menyediakan method `getCourses()`. `CourseProvider` sekarang hanya bergantung pada `CourseRepository`.
+
+**Pertanyaan Tahap 10:** *Apa keuntungan repository jika sumber data minggu depan diganti ke API?*
+**Jawaban:** Perubahan hanya perlu dilakukan pada layer `CourseService` (atau implementasi sumber data di dalam `CourseRepository`). `CourseProvider` dan seluruh widget UI tidak perlu diubah karena kontrak API repository (`Future<List<Course>> getCourses()`) tetap sama.
+
+
 
 
 

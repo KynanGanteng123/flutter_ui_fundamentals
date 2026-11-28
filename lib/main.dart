@@ -3,15 +3,20 @@ import 'package:provider/provider.dart';
 
 import 'models/course.dart';
 import 'providers/course_provider.dart';
+import 'repositories/course_repository.dart';
+import 'services/course_service.dart';
 
 // Identitas Wajib
 const String studentName = 'Komang Kynan';
 const String studentId = '2415051040';
 
 void main() {
+  final courseService = CourseService();
+  final courseRepository = CourseRepository(courseService);
+
   runApp(
     ChangeNotifierProvider(
-      create: (_) => CourseProvider(),
+      create: (_) => CourseProvider(courseRepository),
       child: const MyApp(),
     ),
   );
