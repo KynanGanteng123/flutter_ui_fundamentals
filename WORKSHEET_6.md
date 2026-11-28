@@ -28,4 +28,11 @@ Identitas Mahasiswa:
 
 - **Temuan:** Dengan memindahkan kepemilikan `_favorites` ke parent terdekat dan mengirim `isFavorite` serta `onFavoriteChanged` ke `_SummaryRow` dan `_CourseCardLifted`, jumlah favorit pada kartu ringkasan dan status ikon hati pada daftar course selalu sinkron karena berasal dari satu sumber kebenaran (*single source of truth*).
 
+## Tahap 4: `ValueNotifier` dan `ValueListenableBuilder`
+
+- **Temuan & Perbandingan dengan `setState()`:**
+  - `setState()` memicu `build()` pada seluruh widget `State` pemiliknya beserta anak-anaknya.
+  - `ValueNotifier<int>` + `ValueListenableBuilder<int>` hanya membangun ulang bagian kecil di dalam `builder` saat `.value` berubah, cocok untuk satu nilai sederhana tanpa perlu membuat class `ChangeNotifier` terpisah.
+
+
 

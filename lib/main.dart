@@ -37,9 +37,17 @@ class _CourseExplorerBaselinePageState
     extends State<CourseExplorerBaselinePage> {
   int _selectedIndex = 0;
 
-  // Tahap 2: State favorites dimiliki oleh parent dan harus diteruskan
-  // lewat constructor + callback ke banyak child widget (prop drilling).
+  // Tahap 3: State favorites dimiliki parent (single source of truth).
   final Set<String> _favorites = {'IF101', 'IF102'};
+
+  // Tahap 4: ValueNotifier untuk satu nilai sederhana tanpa setState parent.
+  final ValueNotifier<int> _studyTargetNotifier = ValueNotifier<int>(2);
+
+  @override
+  void dispose() {
+    _studyTargetNotifier.dispose();
+    super.dispose();
+  }
 
   final List<Map<String, dynamic>> _courses = [
     {
@@ -101,6 +109,7 @@ class _CourseExplorerBaselinePageState
         ? _HomeSection(
             courses: _courses,
             favorites: _favorites,
+            studyTargetNotifier: _studyTargetNotifier,
             onFavoriteChanged: _toggleFavorite,
           )
         : _CoursesSection(
@@ -169,11 +178,13 @@ class _CourseExplorerBaselinePageState
 class _HomeSection extends StatelessWidget {
   final List<Map<String, dynamic>> courses;
   final Set<String> favorites;
+  final ValueNotifier<int> studyTargetNotifier;
   final ValueChanged<String> onFavoriteChanged;
 
   const _HomeSection({
     required this.courses,
     required this.favorites,
+    required this.studyTargetNotifier,
     required this.onFavoriteChanged,
   });
 
@@ -188,6 +199,36 @@ class _HomeSection extends StatelessWidget {
         _SummaryRow(
           courseCount: courses.length,
           favoriteCount: favorites.length,
+        ),
+        const SizedBox(height: 12),
+        // Tahap 4: ValueListenableBuilder hanya me-rebuild bagian kecil ini
+        // tanpa memanggil setState() pada seluruh halaman parent.
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: ValueListenableBuilder<int>(
+                    valueListenable: studyTargetNotifier,
+                    builder: (context, value, child) {
+                      return Text(
+                        'Target Sesi Belajar Hari Ini: $value sesi',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      );
+                    },
+                  ),
+                ),
+                FilledButton.tonalIcon(
+                  onPressed: () {
+                    studyTargetNotifier.value++;
+                  },
+                  icon: const Icon(Icons.add),
+                  label: const Text('Tambah'),
+                ),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         // Widget 2: daftar course card yang konsisten dengan summary
