@@ -100,6 +100,38 @@ Identitas Mahasiswa:
   - `lib/providers/course_provider.dart` **tidak** menyimpan `BuildContext` sebagai state.
   - Tanggung jawab setiap folder telah didokumentasikan pada `README.md`.
 
+## Tahap 17: Final Git, Log, dan Pengumpulan
+
+- Seluruh tahap (Tahap 0–17) memiliki commit terpisah dan terstruktur di branch `master`.
+- Working tree bersih, tidak ada secret/token/keystore/build folder yang ikut ter-commit.
+
+---
+
+## E. Jawaban Pertanyaan Refleksi
+
+1. **Perbedaan local state dan shared state:**
+   Local state hanya digunakan oleh satu widget tertentu (misalnya `_isExpanded` pada `CourseCard` atau `_selectedIndex` pada `HomePage`), sedangkan shared state digunakan oleh lebih dari satu widget atau lintas screen (misalnya `favorites`, `courses`, `isLoading`, dan `error` pada `CourseProvider`).
+2. **Mengapa `setState()` tetap berguna walaupun memakai Provider:**
+   Karena tidak semua state bersifat global; untuk state lokal yang sifatnya UI-only seperti expand/collapse ringkasan kartu atau loading tombol lokal di satu halaman, `setState()` jauh lebih ringkas dan tidak membebani Provider.
+3. **Fungsi `notifyListeners()`:**
+   Memberi tahu seluruh widget yang mendengarkan (`context.watch` / `Consumer`) bahwa data di dalam `ChangeNotifier` telah berubah sehingga widget tersebut perlu dibangun ulang (*rebuild*).
+4. **Perbedaan `context.watch()` dan `context.read()`:**
+   `context.watch()` berlangganan (*listen*) terhadap perubahan state dan memicu rebuild widget saat state berubah (dipakai di `build()`), sedangkan `context.read()` hanya mengambil instance Provider tanpa listen dan cocok untuk memanggil aksi di callback seperti `onPressed`.
+5. **Arti *single source of truth* pada aplikasi ini:**
+   Seluruh screen (`HomePage`, `CourseDetailPage`, `FavoritesPage`) dan `CourseCard` membaca serta mengubah daftar `courses` dan `favorites` dari satu sumber yang sama yaitu `CourseProvider`, sehingga tidak ada salinan state ganda yang bisa tidak sinkron.
+6. **Mengapa parsing JSON sebaiknya tidak dilakukan langsung di screen:**
+   Agar logika UI tidak tercampur dengan detail teknis sumber data (*data parsing*), kode screen tetap bersih, dan jika format atau sumber data berubah (misalnya ke REST API), screen tidak perlu ikut dimodifikasi.
+7. **Fungsi Repository pada arsitektur:**
+   Menjadi lapisan abstraksi antara `CourseProvider` dan `CourseService`, sehingga `CourseProvider` cukup memanggil `repository.getCourses()` tanpa peduli apakah datanya berasal dari JSON asset, API, atau database lokal.
+8. **Alur data dari JSON hingga tampil sebagai `CourseCard`:**
+   `assets/data/student_data.json` dibaca `CourseService.loadCourses()` -> didecode dan diparsing via `Course.fromJson()` -> diteruskan oleh `CourseRepository.getCourses()` -> disimpan di `CourseProvider.courses` lalu memanggil `notifyListeners()` -> `HomePage` membaca `provider.courses` dan menampilkannya ke `CourseCard`.
+9. **Keuntungan struktur folder terpisah saat sumber data diganti dari JSON ke API:**
+   Perubahan cukup dilakukan pada `CourseService` (dan penyesuaian kecil di `CourseRepository` bila perlu), sementara `CourseProvider`, `screens/`, dan `widgets/` tetap utuh tanpa risiko merusak UI.
+10. **Contoh bug state management yang ditemui dan perbaikannya:**
+    - Jika `notifyListeners()` lupa dipanggil setelah `favorites` diubah, UI tidak berubah (perbaikan: pastikan `notifyListeners()` selalu dipanggil setelah mutasi state).
+    - Pemanggilan `setState()` setelah operasi `await` ketika user sudah menutup halaman dapat memicu error lifecycle (perbaikan: cek `if (!mounted) return;` sebelum `setState()`).
+
+
 
 
 
