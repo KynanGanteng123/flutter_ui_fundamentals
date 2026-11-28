@@ -37,13 +37,18 @@ class _CourseExplorerBaselinePageState
     extends State<CourseExplorerBaselinePage> {
   int _selectedIndex = 0;
 
+  // Tahap 2: State favorites dimiliki oleh parent dan harus diteruskan
+  // lewat constructor + callback ke banyak child widget (prop drilling).
+  final Set<String> _favorites = {'IF101', 'IF102'};
+
   final List<Map<String, dynamic>> _courses = [
     {
       'code': 'IF101',
       'title': 'Git & GitHub',
       'credits': 2,
       'status': 'done',
-      'description': 'Version control, branching, commit history, dan pull request.',
+      'description':
+          'Version control, branching, commit history, dan pull request.',
     },
     {
       'code': 'IF102',
@@ -75,11 +80,31 @@ class _CourseExplorerBaselinePageState
     },
   ];
 
+  void _toggleFavorite(String code) {
+    setState(() {
+      if (_favorites.contains(code)) {
+        _favorites.remove(code);
+      } else {
+        _favorites.add(code);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.of(context).size.width >= 600;
 
-    final body = _selectedIndex == 0 ? _buildHomeView() : _buildCoursesView();
+    final body = _selectedIndex == 0
+        ? _HomeSectionWithPropDrilling(
+            courses: _courses,
+            favorites: _favorites,
+            onToggleFavorite: _toggleFavorite,
+          )
+        : _CoursesSectionWithPropDrilling(
+            courses: _courses,
+            favorites: _favorites,
+            onToggleFavorite: _toggleFavorite,
+          );
 
     return Scaffold(
       appBar: AppBar(
@@ -136,40 +161,139 @@ class _CourseExplorerBaselinePageState
             ),
     );
   }
+}
 
-  Widget _buildHomeView() {
+class _HomeSectionWithPropDrilling extends StatelessWidget {
+  final List<Map<String, dynamic>> courses;
+  final Set<String> favorites;
+  final ValueChanged<String> onToggleFavorite;
+
+  const _HomeSectionWithPropDrilling({
+    required this.courses,
+    required this.favorites,
+    required this.onToggleFavorite,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        _buildIdentityBanner(),
+        const _IdentityBanner(),
         const SizedBox(height: 16),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              'Total Courses: ${_courses.length}',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+        // Child 1 menerima data favorites melalui constructor
+        _SummaryRow(
+          courseCount: courses.length,
+          favoriteCount: favorites.length,
+        ),
+        const SizedBox(height: 12),
+        // Child 2 menerima favorites dan callback lagi (prop drilling)
+        ...courses.take(3).map(
+              (course) => _LocalExpandableCourseTile(
+                course: course,
+                isFavorite: favorites.contains(course['code']),
+                onFavoriteTap: () => onToggleFavorite(course['code'] as String),
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+class _CoursesSectionWithPropDrilling extends StatelessWidget {
+  final List<Map<String, dynamic>> courses;
+  final Set<String> favorites;
+  final ValueChanged<String> onToggleFavorite;
+
+  const _CoursesSectionWithPropDrilling({
+    required this.courses,
+    required this.favorites,
+    required this.onToggleFavorite,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        const _IdentityBanner(),
+        const SizedBox(height: 12),
+        ...courses.map(
+          (course) => _LocalExpandableCourseTile(
+            course: course,
+            isFavorite: favorites.contains(course['code']),
+            onFavoriteTap: () => onToggleFavorite(course['code'] as String),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  final int courseCount;
+  final int favoriteCount;
+
+  const _SummaryRow({
+    required this.courseCount,
+    required this.favoriteCount,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Courses'),
+                  Text(
+                    '$courseCount',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-        const SizedBox(height: 12),
-        ..._courses.take(3).map(_buildCourseTile),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Favorites'),
+                  Text(
+                    '$favoriteCount',
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
+}
 
-  Widget _buildCoursesView() {
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        _buildIdentityBanner(),
-        const SizedBox(height: 12),
-        ..._courses.map(_buildCourseTile),
-      ],
-    );
-  }
+class _IdentityBanner extends StatelessWidget {
+  const _IdentityBanner();
 
-  Widget _buildIdentityBanner() {
+  @override
+  Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
@@ -186,32 +310,17 @@ class _CourseExplorerBaselinePageState
       ),
     );
   }
-
-  Widget _buildCourseTile(Map<String, dynamic> course) {
-    return _LocalExpandableCourseTile(
-      course: course,
-      onOpenDetail: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => CourseDetailBaselinePage(course: course),
-          ),
-        );
-      },
-    );
-  }
 }
 
-/// Tahap 1: Contoh Local State menggunakan setState().
-/// State `_isExpanded` hanya dibutuhkan oleh satu kartu course ini saja,
-/// sehingga tidak perlu dimasukkan ke Provider (shared state).
 class _LocalExpandableCourseTile extends StatefulWidget {
   final Map<String, dynamic> course;
-  final VoidCallback onOpenDetail;
+  final bool isFavorite;
+  final VoidCallback onFavoriteTap;
 
   const _LocalExpandableCourseTile({
     required this.course,
-    required this.onOpenDetail,
+    required this.isFavorite,
+    required this.onFavoriteTap,
   });
 
   @override
@@ -240,20 +349,28 @@ class _LocalExpandableCourseTileState
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton(
-                  tooltip: _isExpanded ? 'Sembunyikan ringkasan' : 'Lihat ringkasan',
+                  icon: Icon(
+                    widget.isFavorite ? Icons.favorite : Icons.favorite_border,
+                    color: widget.isFavorite ? Colors.red : null,
+                  ),
+                  onPressed: widget.onFavoriteTap,
+                ),
+                IconButton(
                   icon: Icon(
                     _isExpanded ? Icons.expand_less : Icons.expand_more,
                   ),
-                  onPressed: () {
-                    setState(() {
-                      _isExpanded = !_isExpanded;
-                    });
-                  },
+                  onPressed: () => setState(() => _isExpanded = !_isExpanded),
                 ),
-                const Icon(Icons.chevron_right),
               ],
             ),
-            onTap: widget.onOpenDetail,
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CourseDetailBaselinePage(course: course),
+                ),
+              );
+            },
           ),
           if (_isExpanded)
             Padding(

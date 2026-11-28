@@ -16,3 +16,11 @@ Identitas Mahasiswa:
 
 **Pertanyaan Tahap 1:** *Mengapa tidak semua state perlu dikelola Provider?*
 **Jawaban:** Karena state yang sifatnya lokal/sementara (seperti expand/collapse kartu, visibility password, atau teks input sementara) hanya digunakan oleh satu widget saja. Memasukkannya ke Provider justru membuat Provider penuh dengan detail UI kecil, menambah boilerplate, dan memicu notifikasi yang tidak diperlukan.
+
+## Tahap 2: Masalah `setState()` Saat Aplikasi Membesar
+
+- **Temuan:** Parameter `favorites` dan callback `onToggleFavorite` harus diteruskan berulang kali dari `CourseExplorerBaselinePage` -> `_HomeSectionWithPropDrilling` / `_CoursesSectionWithPropDrilling` -> `_LocalExpandableCourseTile`, padahal widget perantara sebenarnya tidak memakai `favorites` secara langsung. Selain itu, saat membuka `CourseDetailBaselinePage` lewat `Navigator.push`, halaman detail belum ikut sinkron jika tidak ikut dikirimi state dan callback.
+
+**Pertanyaan Tahap 2:** *Apa yang dimaksud prop drilling pada contoh Anda?*
+**Jawaban:** Prop drilling adalah kondisi ketika data state (`favorites`) dan fungsi callback (`onToggleFavorite`) harus dilewatkan melalui constructor widget-widget perantara (`_HomeSectionWithPropDrilling`, `_CoursesSectionWithPropDrilling`) hanya agar bisa sampai ke widget anak yang benar-benar membutuhkannya (`_LocalExpandableCourseTile` atau `_SummaryRow`).
+
