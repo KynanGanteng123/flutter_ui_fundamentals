@@ -70,6 +70,11 @@ Identitas Mahasiswa:
 
 - **Implementasi:** Menambahkan state `courses`, `isLoading`, `error`, dan method `loadCourses()` pada `CourseProvider` untuk menangani siklus Initial -> Loading (`CircularProgressIndicator`) -> Success (list data) / Error (pesan error + tombol Coba Lagi).
 
+## Tahap 12: Refactor Struktur Folder
+
+- **Implementasi:** Memisahkan kode berdasarkan *separation of concerns* ke dalam `lib/constants/`, `lib/models/`, `lib/services/`, `lib/repositories/`, `lib/providers/`, `lib/screens/`, dan `lib/widgets/`.
+
+
 
 
 
