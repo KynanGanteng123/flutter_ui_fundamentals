@@ -55,6 +55,11 @@ Identitas Mahasiswa:
 
 - **Implementasi:** Membuat `lib/models/course.dart` dengan field `code`, `title`, `credits`, `status`, dan `description`, serta `factory Course.fromJson(Map<String, dynamic> json)` untuk menggantikan akses key `Map` langsung di UI.
 
+## Tahap 9: Service / Data Source
+
+- **Implementasi:** Membuat `assets/data/student_data.json`, mendaftarkannya pada `pubspec.yaml`, dan membuat `lib/services/course_service.dart` dengan method `loadCourses()` yang membaca JSON via `rootBundle.loadString()` dan mengembalikan `Future<List<Course>>`.
+
+
 
 
 
