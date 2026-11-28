@@ -34,5 +34,10 @@ Identitas Mahasiswa:
   - `setState()` memicu `build()` pada seluruh widget `State` pemiliknya beserta anak-anaknya.
   - `ValueNotifier<int>` + `ValueListenableBuilder<int>` hanya membangun ulang bagian kecil di dalam `builder` saat `.value` berubah, cocok untuk satu nilai sederhana tanpa perlu membuat class `ChangeNotifier` terpisah.
 
+## Tahap 5: `ChangeNotifier` dan `notifyListeners()`
+
+- **Implementasi:** Dibuat `lib/providers/course_provider.dart` berisi `CourseProvider extends ChangeNotifier` dengan collection `favorites`, getter `favoriteCount`, method `isFavorite()`, dan `toggleFavorite()` yang memanggil `notifyListeners()` setelah state berubah.
+
+
 
 
