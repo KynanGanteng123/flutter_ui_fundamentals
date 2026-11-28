@@ -38,6 +38,11 @@ Identitas Mahasiswa:
 
 - **Implementasi:** Dibuat `lib/providers/course_provider.dart` berisi `CourseProvider extends ChangeNotifier` dengan collection `favorites`, getter `favoriteCount`, method `isFavorite()`, dan `toggleFavorite()` yang memanggil `notifyListeners()` setelah state berubah.
 
+## Tahap 6: Memasang Provider pada Widget Tree
+
+- **Implementasi:** Menambahkan dependency `provider` pada `pubspec.yaml`, menjalankan `flutter pub get`, dan membungkus root widget `MyApp` dengan `ChangeNotifierProvider(create: (_) => CourseProvider(), child: const MyApp())`.
+
+
 
 
 
