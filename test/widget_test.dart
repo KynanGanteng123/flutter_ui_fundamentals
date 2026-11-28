@@ -16,9 +16,11 @@ void main() {
         child: const MyApp(),
       ),
     );
+    await tester.pumpAndSettle();
 
     expect(find.text('$studentId • $studentName'), findsOneWidget);
     expect(find.text('Git & GitHub'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
   });
 }

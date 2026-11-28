@@ -54,45 +54,18 @@ class _CourseExplorerBaselinePageState
   // Tahap 4: ValueNotifier untuk satu nilai sederhana tanpa setState parent.
   final ValueNotifier<int> _studyTargetNotifier = ValueNotifier<int>(2);
 
-  // Tahap 8: Mengubah data JSON menjadi list object model Course.
-  final List<Course> _courses = const [
-    {
-      'code': 'IF101',
-      'title': 'Git & GitHub',
-      'credits': 2,
-      'status': 'done',
-      'description':
-          'Version control, branching, commit history, dan pull request.',
-    },
-    {
-      'code': 'IF102',
-      'title': 'Dart Fundamentals',
-      'credits': 3,
-      'status': 'done',
-      'description': 'Tipe data, null safety, OOP, async/await, dan collection.',
-    },
-    {
-      'code': 'IF103',
-      'title': 'State Management',
-      'credits': 3,
-      'status': 'active',
-      'description': 'Local state, shared state, ChangeNotifier, dan Provider.',
-    },
-    {
-      'code': 'IF104',
-      'title': 'Flutter Responsive UI',
-      'credits': 3,
-      'status': 'done',
-      'description': 'LayoutBuilder, MediaQuery, NavigationRail, dan adaptive UI.',
-    },
-    {
-      'code': 'IF105',
-      'title': 'Mobile App Architecture',
-      'credits': 3,
-      'status': 'active',
-      'description': 'Pemisahan model, service, repository, provider, dan screen.',
-    },
-  ].map(Course.fromJson).toList();
+  @override
+  void initState() {
+    super.initState();
+    // Tahap 11: Panggil loadCourses sekali saat inisialisasi, bukan di build().
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final provider = context.read<CourseProvider>();
+      if (provider.courses.isEmpty && !provider.isLoading) {
+        provider.loadCourses();
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -103,19 +76,55 @@ class _CourseExplorerBaselinePageState
   @override
   Widget build(BuildContext context) {
     final isWide = MediaQuery.of(context).size.width >= 600;
+    final provider = context.watch<CourseProvider>();
 
-    final body = _selectedIndex == 0
-        ? _HomeSection(
-            courses: _courses,
-            studyTargetNotifier: _studyTargetNotifier,
-          )
-        : _CoursesSection(courses: _courses);
+    Widget content;
+    if (provider.isLoading) {
+      content = const Center(child: CircularProgressIndicator());
+    } else if (provider.error != null) {
+      content = Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, size: 48, color: Colors.red),
+              const SizedBox(height: 12),
+              Text(
+                'Gagal memuat data:\n${provider.error}',
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: () => context.read<CourseProvider>().loadCourses(),
+                icon: const Icon(Icons.refresh),
+                label: const Text('Coba Lagi'),
+              ),
+            ],
+          ),
+        ),
+      );
+    } else {
+      content = _selectedIndex == 0
+          ? _HomeSection(
+              courses: provider.courses,
+              studyTargetNotifier: _studyTargetNotifier,
+            )
+          : _CoursesSection(courses: provider.courses);
+    }
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
         title: const Text('Course Explorer'),
+        actions: [
+          IconButton(
+            tooltip: 'Muat Ulang Data',
+            icon: const Icon(Icons.refresh),
+            onPressed: () => context.read<CourseProvider>().loadCourses(),
+          ),
+        ],
       ),
       body: isWide
           ? Row(
@@ -140,10 +149,10 @@ class _CourseExplorerBaselinePageState
                   ],
                 ),
                 const VerticalDivider(width: 1),
-                Expanded(child: body),
+                Expanded(child: content),
               ],
             )
-          : body,
+          : content,
       bottomNavigationBar: isWide
           ? null
           : NavigationBar(
@@ -247,8 +256,6 @@ class _SummaryRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Tahap 7: watch() mendengarkan perubahan CourseProvider dan me-rebuild
-    // hanya widget ringkasan ini ketika favorites berubah.
     final provider = context.watch<CourseProvider>();
 
     return Row(
@@ -351,7 +358,6 @@ class _CourseCardProviderState extends State<_CourseCardProvider> {
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Tahap 7: Consumer membatasi area rebuild hanya ke IconButton ini.
                 Consumer<CourseProvider>(
                   builder: (context, provider, _) {
                     final isFav = provider.isFavorite(course.code);
@@ -360,7 +366,6 @@ class _CourseCardProviderState extends State<_CourseCardProvider> {
                         isFav ? Icons.favorite : Icons.favorite_border,
                         color: isFav ? Colors.red : null,
                       ),
-                      // Tahap 7: read() digunakan untuk memanggil aksi tanpa listen.
                       onPressed: () {
                         context.read<CourseProvider>().toggleFavorite(course.code);
                       },

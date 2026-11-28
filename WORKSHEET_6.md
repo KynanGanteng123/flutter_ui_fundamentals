@@ -66,6 +66,11 @@ Identitas Mahasiswa:
 **Pertanyaan Tahap 10:** *Apa keuntungan repository jika sumber data minggu depan diganti ke API?*
 **Jawaban:** Perubahan hanya perlu dilakukan pada layer `CourseService` (atau implementasi sumber data di dalam `CourseRepository`). `CourseProvider` dan seluruh widget UI tidak perlu diubah karena kontrak API repository (`Future<List<Course>> getCourses()`) tetap sama.
 
+## Tahap 11: Provider untuk Async State
+
+- **Implementasi:** Menambahkan state `courses`, `isLoading`, `error`, dan method `loadCourses()` pada `CourseProvider` untuk menangani siklus Initial -> Loading (`CircularProgressIndicator`) -> Success (list data) / Error (pesan error + tombol Coba Lagi).
+
+
 
 
 
