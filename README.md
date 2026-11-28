@@ -1,17 +1,23 @@
-# flutter_ui_fundamentals
+# Course Explorer v2 (`flutter_ui_fundamentals`)
 
-A new Flutter project.
+Aplikasi Flutter praktikum Pertemuan 6: **State Management & Mobile Application Architecture**.
 
-## Getting Started
+- **Nama**: Komang Kynan
+- **NIM**: 2415051040
 
-This project is a starting point for a Flutter application.
+## Arsitektur & Arah Dependency
 
-A few resources to get you started if this is your first Flutter project:
+Aliran data dan arah dependency pada aplikasi ini:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+`Screens / Widgets -> Provider -> Repository -> Service / Data Source -> JSON Asset`
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Tanggung Jawab Setiap Folder (`lib/`)
+
+- `lib/main.dart`: Entry point aplikasi, konfigurasi `MaterialApp`, dan pemasangan `ChangeNotifierProvider` pada root widget tree.
+- `lib/constants/`: Menyimpan konstanta identitas mahasiswa (`studentName`, `studentId`).
+- `lib/models/`: Representasi model data terstruktur (`Course`) beserta parsing `fromJson()`.
+- `lib/services/`: Akses sumber data teknis (`CourseService` membaca `assets/data/student_data.json` dan melakukan `jsonDecode`). Tidak mengandung widget UI.
+- `lib/repositories/`: Lapisan abstraksi sumber data (`CourseRepository`) sebagai penghubung antara `CourseService` dan `CourseProvider`.
+- `lib/providers/`: Pengelola shared state dan async state (`CourseProvider` dengan `ChangeNotifier`, `notifyListeners()`, `isLoading`, `error`, `courses`, dan `favorites`). Tidak menyimpan `BuildContext` maupun widget UI.
+- `lib/screens/`: Halaman aplikasi (`HomePage`, `CourseDetailPage`, `FavoritesPage`) yang hanya membaca state dari `CourseProvider` dan tidak mengakses `rootBundle` atau `jsonDecode` secara langsung.
+- `lib/widgets/`: Komponen UI reusable (`CourseCard`, `IdentityBanner`).

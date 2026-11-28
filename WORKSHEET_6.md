@@ -92,6 +92,15 @@ Identitas Mahasiswa:
 **Pertanyaan Tahap 15:** *Apa langkah pertama Anda ketika data state berubah tetapi UI tidak ikut berubah?*
 **Jawaban:** Memeriksa apakah `notifyListeners()` sudah dipanggil setelah state diubah di dalam `ChangeNotifier`, lalu memastikan widget UI membaca state menggunakan `context.watch<T>()` atau `Consumer<T>` (bukan `context.read<T>()` di dalam `build()`) pada `BuildContext` di bawah `ChangeNotifierProvider`.
 
+## Tahap 16: Audit Architecture dan Dependency Direction
+
+- **Hasil Audit:**
+  - `lib/screens/` dan `lib/widgets/` **tidak** memanggil `rootBundle` maupun `jsonDecode`.
+  - `lib/services/` dan `lib/repositories/` **tidak** mengimpor `material.dart` dan tidak mengandung widget UI.
+  - `lib/providers/course_provider.dart` **tidak** menyimpan `BuildContext` sebagai state.
+  - Tanggung jawab setiap folder telah didokumentasikan pada `README.md`.
+
+
 
 
 
