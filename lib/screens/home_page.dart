@@ -93,6 +93,27 @@ class _HomePageState extends State<HomePage> {
             icon: const Icon(Icons.refresh),
             onPressed: () => context.read<CourseProvider>().loadCourses(),
           ),
+          // Tahap 15 (Kasus C): Akses cepat untuk menguji error state dari CourseService.
+          PopupMenuButton<String>(
+            tooltip: 'Opsi Debug',
+            onSelected: (value) {
+              if (value == 'simulate_error') {
+                context.read<CourseProvider>().loadCourses(simulateError: true);
+              } else if (value == 'reload') {
+                context.read<CourseProvider>().loadCourses();
+              }
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(
+                value: 'reload',
+                child: Text('Muat Ulang Normal'),
+              ),
+              PopupMenuItem(
+                value: 'simulate_error',
+                child: Text('Simulasi Error Service'),
+              ),
+            ],
+          ),
         ],
       ),
       body: isWide

@@ -82,6 +82,17 @@ Identitas Mahasiswa:
 
 - **Implementasi:** Integrasi penuh **Course Explorer v2** dengan identitas `2415051040 • Komang Kynan`, ringkasan `Courses` dan `Favorites`, navigasi responsif (`Home`, `Courses`, `Favorites`), alur data `Provider -> Repository -> Service -> JSON`, serta async state (`loading`, `error`, `success`).
 
+## Tahap 15: Debugging State Management
+
+- **Kasus A (Hapus `notifyListeners()`):** State `favorites` berubah di memori, tetapi `Consumer` dan `context.watch<CourseProvider>()` tidak pernah menerima sinyal perubahan sehingga UI ikon hati dan angka favorit tidak ikut berubah. Setelah `notifyListeners()` dikembalikan, UI langsung ter-update.
+- **Kasus B (`BuildContext` di atas `ChangeNotifierProvider`):** Memanggil `context.read<CourseProvider>()` atau `context.watch<CourseProvider>()` menggunakan `context` yang posisinya di atas `ChangeNotifierProvider` memicu `ProviderNotFoundException`. Perbaikannya adalah memanggil Provider dari widget child di bawah `ChangeNotifierProvider` (atau memakai `Builder`).
+- **Kasus C (Simulasi Error di `CourseService`):** Menu `Simulasi Error Service` di `AppBar` memanggil `loadCourses(simulateError: true)`. `CourseProvider` menangkap exception ke field `error`, lalu `HomePage` menampilkan pesan error dan tombol `Coba Lagi` untuk memulihkan data.
+- **Kasus D (Async + `mounted` check):** Pada `CourseDetailPage._verifyCompletionAsync()`, sebelum memanggil `setState()` setelah `await`, ditambahkan `if (!mounted) return;` agar tidak terjadi error `setState() called after dispose()` jika user keluar dari halaman sebelum proses selesai.
+
+**Pertanyaan Tahap 15:** *Apa langkah pertama Anda ketika data state berubah tetapi UI tidak ikut berubah?*
+**Jawaban:** Memeriksa apakah `notifyListeners()` sudah dipanggil setelah state diubah di dalam `ChangeNotifier`, lalu memastikan widget UI membaca state menggunakan `context.watch<T>()` atau `Consumer<T>` (bukan `context.read<T>()` di dalam `build()`) pada `BuildContext` di bawah `ChangeNotifierProvider`.
+
+
 
 
 

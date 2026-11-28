@@ -5,14 +5,42 @@ import '../models/course.dart';
 import '../providers/course_provider.dart';
 import '../widgets/identity_banner.dart';
 
-/// Halaman detail mata kuliah yang terhubung ke shared favorite state.
-class CourseDetailPage extends StatelessWidget {
+/// Halaman detail mata kuliah yang terhubung ke shared favorite state
+/// serta mencontohkan pengecekan `mounted` sebelum `setState()` setelah async (Tahap 15 Kasus D).
+class CourseDetailPage extends StatefulWidget {
   final Course course;
 
   const CourseDetailPage({super.key, required this.course});
 
   @override
+  State<CourseDetailPage> createState() => _CourseDetailPageState();
+}
+
+class _CourseDetailPageState extends State<CourseDetailPage> {
+  bool _isMarkingProgress = false;
+  String? _localStatusMessage;
+
+  Future<void> _verifyCompletionAsync() async {
+    setState(() {
+      _isMarkingProgress = true;
+      _localStatusMessage = null;
+    });
+
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+
+    // Tahap 15 (Kasus D): Pastikan widget masih mounted sebelum memanggil setState().
+    if (!mounted) return;
+
+    setState(() {
+      _isMarkingProgress = false;
+      _localStatusMessage =
+          'Progres ${widget.course.code} terverifikasi (${widget.course.status}).';
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final course = widget.course;
     final isFavorite = context.watch<CourseProvider>().isFavorite(course.code);
 
     return Scaffold(
@@ -62,15 +90,38 @@ class CourseDetailPage extends StatelessWidget {
             const SizedBox(height: 12),
             Text(course.description),
             const SizedBox(height: 20),
-            FilledButton.icon(
-              onPressed: () {
-                context.read<CourseProvider>().toggleFavorite(course.code);
-              },
-              icon: Icon(isFavorite ? Icons.favorite_border : Icons.favorite),
-              label: Text(
-                isFavorite ? 'Hapus dari Favorit' : 'Tambahkan ke Favorit',
-              ),
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  onPressed: () {
+                    context.read<CourseProvider>().toggleFavorite(course.code);
+                  },
+                  icon: Icon(isFavorite ? Icons.favorite_border : Icons.favorite),
+                  label: Text(
+                    isFavorite ? 'Hapus dari Favorit' : 'Tambahkan ke Favorit',
+                  ),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _isMarkingProgress ? null : _verifyCompletionAsync,
+                  icon: const Icon(Icons.verified_outlined),
+                  label: Text(
+                    _isMarkingProgress ? 'Memeriksa...' : 'Cek Progres Lokal',
+                  ),
+                ),
+              ],
             ),
+            if (_localStatusMessage != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                _localStatusMessage!,
+                style: TextStyle(
+                  color: Colors.green.shade700,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ],
         ),
       ),
