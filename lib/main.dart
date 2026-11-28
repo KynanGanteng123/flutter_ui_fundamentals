@@ -188,23 +188,85 @@ class _CourseExplorerBaselinePageState
   }
 
   Widget _buildCourseTile(Map<String, dynamic> course) {
+    return _LocalExpandableCourseTile(
+      course: course,
+      onOpenDetail: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => CourseDetailBaselinePage(course: course),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Tahap 1: Contoh Local State menggunakan setState().
+/// State `_isExpanded` hanya dibutuhkan oleh satu kartu course ini saja,
+/// sehingga tidak perlu dimasukkan ke Provider (shared state).
+class _LocalExpandableCourseTile extends StatefulWidget {
+  final Map<String, dynamic> course;
+  final VoidCallback onOpenDetail;
+
+  const _LocalExpandableCourseTile({
+    required this.course,
+    required this.onOpenDetail,
+  });
+
+  @override
+  State<_LocalExpandableCourseTile> createState() =>
+      _LocalExpandableCourseTileState();
+}
+
+class _LocalExpandableCourseTileState
+    extends State<_LocalExpandableCourseTile> {
+  bool _isExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final course = widget.course;
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        title: Text(
-          course['title'] as String,
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
-        subtitle: Text('${course['code']} • ${course['status']}'),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => CourseDetailBaselinePage(course: course),
+      child: Column(
+        children: [
+          ListTile(
+            title: Text(
+              course['title'] as String,
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-          );
-        },
+            subtitle: Text('${course['code']} • ${course['status']}'),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: _isExpanded ? 'Sembunyikan ringkasan' : 'Lihat ringkasan',
+                  icon: Icon(
+                    _isExpanded ? Icons.expand_less : Icons.expand_more,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      _isExpanded = !_isExpanded;
+                    });
+                  },
+                ),
+                const Icon(Icons.chevron_right),
+              ],
+            ),
+            onTap: widget.onOpenDetail,
+          ),
+          if (_isExpanded)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  course['description'] as String,
+                  style: TextStyle(color: Colors.grey.shade700),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
