@@ -86,7 +86,7 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
-        title: const Text('Course Explorer'),
+        title: const Text('Course Explorer v2'),
         actions: [
           IconButton(
             tooltip: 'Muat Ulang Data',

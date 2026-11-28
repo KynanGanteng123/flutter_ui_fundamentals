@@ -78,6 +78,11 @@ Identitas Mahasiswa:
 
 - **Implementasi:** Menambahkan `lib/screens/favorites_page.dart` dan tombol/status favorit pada `CourseDetailPage` serta `CourseCard`. Saat favorit diubah di salah satu screen, `HomePage`, `CourseDetailPage`, dan `FavoritesPage` langsung sinkron karena membaca satu `CourseProvider` yang sama.
 
+## Tahap 14: Mini Project Integrasi: Course Explorer v2
+
+- **Implementasi:** Integrasi penuh **Course Explorer v2** dengan identitas `2415051040 • Komang Kynan`, ringkasan `Courses` dan `Favorites`, navigasi responsif (`Home`, `Courses`, `Favorites`), alur data `Provider -> Repository -> Service -> JSON`, serta async state (`loading`, `error`, `success`).
+
+
 
 
 

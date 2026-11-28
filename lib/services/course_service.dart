@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import '../models/course.dart';
 
 /// Tahap 9: Service / Data Source bertanggung jawab membaca data JSON asset
-/// dan mengonversinya menjadi List<Course>.
+/// dan mengonversinya menjadi `List<Course>`.
 class CourseService {
   final AssetBundle bundle;
 
